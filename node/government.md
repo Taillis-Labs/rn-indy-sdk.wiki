@@ -1,8 +1,8 @@
 ```
-const gouvernment = {};
+const government = {};
 var {
   log,
-  logGouvernment,
+  logGovernment,
   logOK,
   sendToPharmacist,
   logKO,
@@ -30,96 +30,96 @@ async function run() {
   log("Set protocol version 2");
   await indy.setProtocolVersion(2);
 
-  log("Gouvernment Open connections to ledger");
-  gouvernment.poolHandle = await createAndOpenPoolHandle("gouvernment");
+  log("Government Open connections to ledger");
+  government.poolHandle = await createAndOpenPoolHandle("government");
 
-  log("Gouvernment Creates Wallet");
-  gouvernment.wallet = await createAndOpenWallet("gouvernment");
+  log("Government Creates Wallet");
+  government.wallet = await createAndOpenWallet("government");
 
-  log("Gouvernment Create DID");
-  gouvernment.did = await createAndStoreMyDid(
-    gouvernment.wallet,
+  log("Government Create DID");
+  government.did = await createAndStoreMyDid(
+    government.wallet,
     "000000000000000000000000Steward1"
   );
-  logKO("\tGouvernment's DID is: " + gouvernment.did);
+  logKO("\tGovernment's DID is: " + government.did);
 
-  logGouvernment("Gouvernment creates credential schema");
+  logGovernment("Government creates credential schema");
   {
     const [schemaId, schema] = await indy.issuerCreateSchema(
-      gouvernment.did,
+      government.did,
       "gvt",
       "1.0",
       `["name", "age", "sex", "height"]`
     );
-    gouvernment.schemaId = schemaId;
-    gouvernment.schema = schema;
+    government.schemaId = schemaId;
+    government.schema = schema;
   }
 
-  logGouvernment("Gouvernment posts schema to ledger");
+  logGovernment("Government posts schema to ledger");
   await postSchemaToLedger(
-    gouvernment.poolHandle,
-    gouvernment.wallet,
-    gouvernment.did,
-    gouvernment.schema
+    government.poolHandle,
+    government.wallet,
+    government.did,
+    government.schema
   );
 
-  logGouvernment("Gouvernment gets schema from ledger");
-  gouvernment.schema = await getSchemaFromLedger(
-    gouvernment.poolHandle,
-    gouvernment.did,
-    gouvernment.schemaId
+  logGovernment("Government gets schema from ledger");
+  government.schema = await getSchemaFromLedger(
+    government.poolHandle,
+    government.did,
+    government.schemaId
   );
 
-  logGouvernment("Gouvernment creates credential definition for schema");
+  logGovernment("Government creates credential definition for schema");
   {
     const [
       credDefId,
       credDef
     ] = await indy.issuerCreateAndStoreCredentialDef(
-      gouvernment.wallet,
-      gouvernment.did,
-      gouvernment.schema,
+      government.wallet,
+      government.did,
+      government.schema,
       "tag1",
       "CL",
       { support_revocation: false }
     ); //This example doesn't cover revocation case
-    gouvernment.credDefId = credDefId;
-    gouvernment.credDef = credDef;
+    government.credDefId = credDefId;
+    government.credDef = credDef;
   }
 
-  logGouvernment("Gouvernment posts credential definition");
+  logGovernment("Government posts credential definition");
   await postCredDefToLedger(
-    gouvernment.poolHandle,
-    gouvernment.wallet,
-    gouvernment.did,
-    gouvernment.credDef
+    government.poolHandle,
+    government.wallet,
+    government.did,
+    government.credDef
   );
 
   log(
-    "Gouvernment shares public data (schema ID, credential definition ID, ...) (via HTTP or other communication protocol) ..."
+    "Government shares public data (schema ID, credential definition ID, ...) (via HTTP or other communication protocol) ..."
   );
 
   //Sending SchemaId to Pharmacist
-  logKO("\tSchemaId: " + gouvernment.schemaId);
-  await sendToPharmacist("schemaId", gouvernment.schemaId);
+  logKO("\tSchemaId: " + government.schemaId);
+  await sendToPharmacist("schemaId", government.schemaId);
 
   //Sending CredDefId to Pharmacist
-  logKO("\tCredential Defination ID: " + gouvernment.credDefId);
-  await sendToPharmacist("credDefId", gouvernment.credDefId);
+  logKO("\tCredential Defination ID: " + government.credDefId);
+  await sendToPharmacist("credDefId", government.credDefId);
 
-  logGouvernment("Gouvernment creates credential offer");
-  gouvernment.credOffer = await indy.issuerCreateCredentialOffer(
-    gouvernment.wallet,
-    gouvernment.credDefId
+  logGovernment("Government creates credential offer");
+  government.credOffer = await indy.issuerCreateCredentialOffer(
+    government.wallet,
+    government.credDefId
   );
 
   log(
-    "Transfer credential offer from 'Gouvernment' to 'Pharmacist' (via HTTP or other) ..."
+    "Transfer credential offer from 'Government' to 'Pharmacist' (via HTTP or other) ..."
   );
-  await sendToPharmacist("credOffer", JSON.stringify(gouvernment.credOffer));
+  await sendToPharmacist("credOffer", JSON.stringify(government.credOffer));
 
   logOK("\nWaiting for Credential Request from pharmacist!");
-  while (gouvernment.credReq == undefined) {
+  while (government.credReq == undefined) {
     await sleep(2000);
   }
 
@@ -131,7 +131,7 @@ async function run() {
     "default",
     tailsWriterConfig
   );
-  logGouvernment("Gouvernment creates credential");
+  logGovernment("Government creates credential");
   {
     const credValues = {
       sex: {
@@ -143,39 +143,39 @@ async function run() {
       age: { raw: "28", encoded: "28" }
     };
     const [cred, _i, _d] = await indy.issuerCreateCredential(
-      gouvernment.wallet,
-      gouvernment.credOffer,
-      gouvernment.credReq,
+      government.wallet,
+      government.credOffer,
+      government.credReq,
       credValues,
       undefined,
       tailsWriter
     );
-    gouvernment.cred = cred;
+    government.cred = cred;
   }
 
-  logGouvernment(
-    "Transfer credential from 'Gouvernment' to 'Pharmacist' (via HTTP or other) ..."
+  logGovernment(
+    "Transfer credential from 'Government' to 'Pharmacist' (via HTTP or other) ..."
   );
-  await sendToPharmacist("cred", JSON.stringify(gouvernment.cred));
-  gouvernment.cred = undefined;
+  await sendToPharmacist("cred", JSON.stringify(government.cred));
+  government.cred = undefined;
 
   readline.question(
-    "\n\nCredential successfully issued from gouvernment to pharmacist, Press enter to terminate this session, delete gouvernment wallet, pool handle and teriminate program:"
+    "\n\nCredential successfully issued from government to pharmacist, Press enter to terminate this session, delete government wallet, pool handle and teriminate program:"
   );
 
-  log("Gouvernment close and delete wallets");
-  await closeAndDeleteWallet(gouvernment.wallet, "gouvernment");
+  log("Government close and delete wallets");
+  await closeAndDeleteWallet(government.wallet, "government");
 
-  log("Gouvernment close and delete poolHandles");
-  await closeAndDeletePoolHandle(gouvernment.poolHandle, "gouvernment");
+  log("Government close and delete poolHandles");
+  await closeAndDeletePoolHandle(government.poolHandle, "government");
 }
 
-app.post("/gouvernment", (req, res) => {
+app.post("/government", (req, res) => {
   let type = req.body.type;
   let message = req.body.message;
   switch (type) {
     case "credReq":
-      gouvernment.credReq = JSON.parse(message);
+      government.credReq = JSON.parse(message);
       break;
     default:
       break;
@@ -184,7 +184,8 @@ app.post("/gouvernment", (req, res) => {
 });
 
 app.listen(3000, () => {
-  console.log("Gouvernment started on port 3000!");
+  console.log("Government started on port 3000!");
   run();
 });
+
 ```
