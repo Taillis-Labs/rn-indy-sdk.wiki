@@ -1,3 +1,4 @@
+```
 import identity from './identity';
 
 const pool = await identity.pool.create();
@@ -57,3 +58,4 @@ await identity.prover.storeCredential({
   creds,
   credDef,
 });
+```
