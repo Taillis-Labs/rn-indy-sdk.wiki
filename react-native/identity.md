@@ -1,3 +1,4 @@
+```
 import cuid from 'cuid';
 import { writeFile } from 'react-native-fs';
 import indy from 'rn-indy-sdk';
@@ -198,3 +199,4 @@ export default {
   wallet,
   prover,
 };
+```
