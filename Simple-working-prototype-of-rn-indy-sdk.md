@@ -1,0 +1,1 @@
+Simple working prototype of rn indy sdk
