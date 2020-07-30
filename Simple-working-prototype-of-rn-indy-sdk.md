@@ -1,1 +1,1 @@
-Simple working prototype of rn indy sdk
+[node](https://github.com/Taillis-Labs/rn-indy-sdk/wiki/government.js)
